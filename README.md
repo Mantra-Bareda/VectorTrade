@@ -1,34 +1,21 @@
 # VectorTrade Public Showcase
 
-Public-facing web terminal for querying **VectorTrade Global Strategy ML (v4.0.0)** single-stock predictions across the **207 NSE Nifty 200** equity universe via a secure server-side proxy.
+Pure static frontend terminal for **VectorTrade Global Strategy ML (v4.0.0)** across the **207 NSE Nifty 200** stock universe. Built strictly with HTML, CSS, and vanilla JavaScript (zero backend required), fetching single-stock predictions directly from the Oracle Cloud inference endpoint (protected server-side by per-key rate limits).
 
 ## Features
 
-- **207-Stock Searchable Universe**: Instant typeahead filter across ticker symbol, company name, and sector, plus quick-pick chips and sector filtering.
-- **Tiered Rate Limiting (Enforced Before Upstream Calls)**:
-  - **Guest Visitors (IP-Bound)**: `1 stock analysis per day per IP address` (IST calendar day). Attempting a second analysis prompts sign-in or free registration.
-  - **Registered Members**: `3 stock analyses per minute` with no daily cap.
-- **Authentication**: Dedicated `/login` and `/register` pages with `scrypt` salted password hashing and `HttpOnly` HMAC-SHA256 signed session cookies, preserving any pending stock symbol across sign-in.
-- **Rich Output Visualization**: Signal & direction hero badge, proportional SVG price ladder (`Stop Loss`, `Model Entry`, `Last Close`, `Target Price`), risk-to-reward ratio, 4-metric ML confidence matrix, telemetry provenance strip, and session history cache.
-- **Zero Exposed Secrets**: The browser never calls the Oracle inference server directly; all upstream requests and `ORACLE_API_KEY` injection happen exclusively on the server/serverless proxy.
+- **Pure Static Architecture**: Deploy directly to any static host or serve locally with `python -m http.server` / `npx serve`.
+- **207-Stock Searchable Selector**: Instant filtering by symbol, company name, or sector, plus sector dropdown and quick-pick chips.
+- **Client-Side IP & Account Rate Limiting (Checked Before Calling Oracle)**:
+  - **Guest Visitors (IP-Bound)**: Detects visitor IP (`api.ipify.org`) and enforces `1 stock analysis per day per IP` (IST calendar day). Attempting a second stock opens the Sign In / Register gate without sending any request to Oracle.
+  - **Registered Members**: Client-side accounts stored with SHA-256 salted password hashes in `localStorage`, unlocking up to `3 stock analyses per minute` with a live sliding-window cooldown timer.
+- **Trade Geometry & Confidence UI**: Signal & Direction hero badge, proportional SVG price ladder (`Stop Loss`, `Entry`, `Close`, `Target`), Risk/Reward ratio, 4-metric ML probability matrix, telemetry provenance strip, and session history cache.
 
-## Local Development
-
-1. Copy `.env.example` to `.env` and fill in your `ORACLE_BASE_URL`, `ORACLE_API_KEY`, and `SESSION_SECRET`.
-2. Start the server (requires Node.js 20+, zero third-party npm dependencies):
-   ```bash
-   npm start
-   ```
-3. Open `http://localhost:3000`.
-
-## Running Tests
+## Local Preview
 
 ```bash
-npm test
+python -m http.server 8080
 ```
+Then open `http://localhost:8080`.
 
-## Deploying to Vercel
-
-1. Import this repository into Vercel.
-2. Set `ORACLE_BASE_URL`, `ORACLE_API_KEY`, and `SESSION_SECRET` in Vercel Project Environment Variables.
-3. (Optional, recommended for globally persistent rate limits & accounts across serverless cold starts) Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
+> **Note on HTTPS Origins:** Because the Oracle endpoint currently serves over `http://130.210.73.64:8080`, opening the site over `http://` (e.g., `http://localhost:8080`) allows direct browser `fetch()` without mixed-content blocking. If hosted on an `https://` domain, place an HTTPS reverse proxy (such as Cloudflare Tunnel or Nginx+Certbot) in front of the Oracle server and update `ORACLE_BASE_URL` in `assets/js/config.js`.

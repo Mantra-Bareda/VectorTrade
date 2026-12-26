@@ -1,5 +1,10 @@
 (function () {
-  const { apiFetch, peekPendingSymbol } = window.VectorTradeAPI;
+  const {
+    getCurrentUser,
+    loginUser,
+    registerUser,
+    peekPendingSymbol,
+  } = window.VectorTradeAPI;
 
   function initPasswordToggles() {
     document.querySelectorAll("[data-toggle-password]").forEach((btn) => {
@@ -38,13 +43,6 @@
     }
   }
 
-  async function redirectIfLoggedIn() {
-    const me = await apiFetch("/api/auth/me", { method: "GET" });
-    if (me.ok && me.data && me.data.authenticated) {
-      window.location.href = "/";
-    }
-  }
-
   function bindLoginForm() {
     const form = document.getElementById("loginForm");
     if (!form) return;
@@ -58,19 +56,15 @@
       btn.disabled = true;
       btn.textContent = "Signing in...";
 
-      const res = await apiFetch("/api/auth/login", {
-        method: "POST",
-        body: JSON.stringify({ identifier, password }),
-      });
-
-      if (!res.ok || !res.data || res.data.status !== "SUCCESS") {
+      const res = await loginUser({ identifier, password });
+      if (!res.ok) {
         btn.disabled = false;
         btn.textContent = "Sign In";
-        showError((res.data && res.data.message) || "Unable to sign in.");
+        showError(res.message || "Unable to sign in.");
         return;
       }
 
-      window.location.href = "/";
+      window.location.href = "index.html";
     });
   }
 
@@ -95,26 +89,25 @@
       btn.disabled = true;
       btn.textContent = "Creating account...";
 
-      const res = await apiFetch("/api/auth/register", {
-        method: "POST",
-        body: JSON.stringify({ name, username, email, password }),
-      });
-
-      if (!res.ok || !res.data || res.data.status !== "SUCCESS") {
+      const res = await registerUser({ name, username, email, password });
+      if (!res.ok) {
         btn.disabled = false;
         btn.textContent = "Create Account";
-        showError((res.data && res.data.message) || "Registration failed.");
+        showError(res.message || "Registration failed.");
         return;
       }
 
-      window.location.href = "/";
+      window.location.href = "index.html";
     });
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    if (getCurrentUser()) {
+      window.location.href = "index.html";
+      return;
+    }
     initPasswordToggles();
     showPendingBanner();
-    redirectIfLoggedIn();
     bindLoginForm();
     bindRegisterForm();
   });

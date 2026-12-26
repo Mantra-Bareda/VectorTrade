@@ -1,6 +1,9 @@
 (function () {
   const {
-    apiFetch,
+    getStocks,
+    logoutUser,
+    getQuotaState,
+    analyzeStock,
     setPendingSymbol,
     consumePendingSymbol,
     loadHistory,
@@ -110,15 +113,13 @@
   }
 
   async function refreshQuota() {
-    const res = await apiFetch("/api/quota", { method: "GET" });
-    if (res.ok && res.data) {
-      state.auth = {
-        authenticated: Boolean(res.data.authenticated),
-        user: res.data.user || null,
-        quota: res.data.quota || null,
-      };
-      renderAuthAndQuota();
-    }
+    const data = await getQuotaState();
+    state.auth = {
+      authenticated: Boolean(data.authenticated),
+      user: data.user || null,
+      quota: data.quota || null,
+    };
+    renderAuthAndQuota();
   }
 
   // ========================================================================
@@ -281,27 +282,23 @@
       return el;
     };
 
-    // Track
     addEl("rect", { x: 40, y: 56, width: 720, height: 8, rx: 4, fill: "rgba(255,255,255,0.08)" });
 
-    // Risk Zone (SL <-> Entry)
     const riskX = Math.min(xSl, xEntry);
     const riskW = Math.max(Math.abs(xEntry - xSl), 2);
     addEl("rect", { x: riskX, y: 56, width: riskW, height: 8, rx: 4, fill: "rgba(255,69,58,0.45)" });
 
-    // Reward Zone (Entry <-> Target)
     const rewX = Math.min(xEntry, xTarget);
     const rewW = Math.max(Math.abs(xTarget - xEntry), 2);
     addEl("rect", { x: rewX, y: 56, width: rewW, height: 8, rx: 4, fill: "rgba(48,209,88,0.45)" });
 
     const points = [
-      { label: "STOP LOSS", val: sl, x: xSl, color: "#FF453A", row: "top" },
-      { label: "ENTRY", val: entry, x: xEntry, color: "#0A84FF", row: "bottom" },
-      { label: "CLOSE", val: close, x: xClose, color: "#F5F5F7", row: "top" },
-      { label: "TARGET", val: target, x: xTarget, color: "#30D158", row: "bottom" },
+      { label: "STOP LOSS", val: sl, x: xSl, color: "#FF453A" },
+      { label: "ENTRY", val: entry, x: xEntry, color: "#0A84FF" },
+      { label: "CLOSE", val: close, x: xClose, color: "#F5F5F7" },
+      { label: "TARGET", val: target, x: xTarget, color: "#30D158" },
     ].sort((p, q) => p.x - q.x);
 
-    // Alternate top/bottom automatically by sorted X so adjacent labels never collide
     points.forEach((pt, idx) => {
       const isTop = idx % 2 === 0;
       const labelY = isTop ? 22 : 94;
@@ -350,7 +347,6 @@
     els.loadingSkeleton.classList.add("hidden");
     els.resultsContainer.classList.remove("hidden");
 
-    // Signal Hero
     document.getElementById("resSymbol").textContent = a.symbol || stock.symbol;
     document.getElementById("resName").textContent = stock.name || "";
     document.getElementById("resSector").textContent = stock.sector || "NSE Equity";
@@ -367,13 +363,11 @@
     document.getElementById("resExecDate").textContent = escapeText(a.execution_date || "--");
     document.getElementById("resMarketPhase").textContent = String(a.market_phase || "--").replace(/_/g, " ");
 
-    // Price Ladder
     const ladderContainer = document.getElementById("resPriceLadder");
     ladderContainer.innerHTML = "";
     const svg = buildPriceLadderSvg(a);
     if (svg) ladderContainer.appendChild(svg);
 
-    // 4 Execution KPIs
     document.getElementById("resClosePrice").textContent = formatInr(a.close_price);
     document.getElementById("resEntryPrice").textContent = formatInr(a.entry_price);
     document.getElementById("resSlPrice").textContent = formatInr(a.sl_price);
@@ -387,7 +381,6 @@
     rrEl.textContent = `1 : ${rr.toFixed(2)}`;
     rrEl.style.color = rr >= 1.5 ? "var(--status-green)" : rr >= 1.0 ? "var(--status-amber)" : "var(--status-red)";
 
-    // Probabilities
     const probs = [
       { id: "probUp", val: Number(a.prob_up_pct ?? 0), color: "#30D158" },
       { id: "consensus", val: Number(a.consensus_pct ?? 0), color: "#0A84FF" },
@@ -402,7 +395,6 @@
       bar.style.background = p.color;
     });
 
-    // Telemetry Footer
     document.getElementById("resDataSource").textContent = escapeText(a.data_source || "--");
     document.getElementById("resSavedDate").textContent = escapeText(a.saved_date || "--");
     const isCached = Boolean(a.cached || a.from_daily_cache);
@@ -497,47 +489,44 @@
     els.resultsContainer.classList.add("hidden");
     els.loadingSkeleton.classList.remove("hidden");
 
-    const res = await apiFetch("/api/analyze", {
-      method: "POST",
-      body: JSON.stringify({ symbol }),
-    });
+    const res = await analyzeStock(symbol);
 
     els.analyzeBtn.disabled = false;
     els.analyzeBtnText.textContent = "Analyze Stock";
 
-    if (res.status === 429 && res.data) {
+    if (res.status === 429) {
       els.loadingSkeleton.classList.add("hidden");
       if (state.lastResult) els.resultsContainer.classList.remove("hidden");
       else els.emptyState.classList.remove("hidden");
 
-      if (res.data.quota) {
-        state.auth.quota = res.data.quota;
+      if (res.quota) {
+        state.auth.quota = res.quota;
         renderAuthAndQuota();
       }
 
-      if (res.data.require_auth) {
+      if (res.require_auth) {
         openGateModal(symbol);
       } else {
-        const retrySec = (res.data.quota && res.data.quota.retryAfterSeconds) || 60;
-        showAlert(res.data.message, retrySec, true);
+        const retrySec = (res.quota && res.quota.retryAfterSeconds) || 60;
+        showAlert(res.message, retrySec, true);
       }
       return;
     }
 
-    if (!res.ok || !res.data || res.data.status !== "SUCCESS") {
+    if (!res.ok) {
       els.loadingSkeleton.classList.add("hidden");
       if (state.lastResult) els.resultsContainer.classList.remove("hidden");
       else els.emptyState.classList.remove("hidden");
-      showAlert((res.data && res.data.message) || "Analysis failed. Please try again.");
+      showAlert(res.message || "Analysis failed. Please try again.");
       await refreshQuota();
       return;
     }
 
-    state.auth.authenticated = Boolean(res.data.authenticated);
-    if (res.data.quota) state.auth.quota = res.data.quota;
+    state.auth.authenticated = Boolean(res.authenticated);
+    if (res.quota) state.auth.quota = res.quota;
     renderAuthAndQuota();
 
-    const entry = { stock: res.data.stock, analysis: res.data.analysis };
+    const entry = { stock: res.stock, analysis: res.analysis };
     state.history = saveHistoryItem(entry);
     renderResults(entry);
   }
@@ -623,7 +612,7 @@
     });
 
     els.logoutBtn.addEventListener("click", async () => {
-      await apiFetch("/api/auth/logout", { method: "POST" });
+      logoutUser();
       await refreshQuota();
     });
 
@@ -643,17 +632,13 @@
     cacheElements();
     bindEvents();
 
-    const [stocksRes] = await Promise.all([apiFetch("/api/stocks", { method: "GET" }), refreshQuota()]);
-    if (stocksRes.ok && stocksRes.data && Array.isArray(stocksRes.data.stocks)) {
-      state.stocks = stocksRes.data.stocks;
-      state.filteredStocks = state.stocks;
-      populateSectorFilter();
-      selectStock("RELIANCE", true);
-    }
-
+    const [stocks] = await Promise.all([getStocks(), refreshQuota()]);
+    state.stocks = stocks;
+    state.filteredStocks = stocks;
+    populateSectorFilter();
+    selectStock("RELIANCE", true);
     renderHistory();
 
-    // Auto-analyze pending symbol if user just returned from login/register
     const pending = consumePendingSymbol();
     if (pending && state.auth.authenticated) {
       await runAnalysis(pending);
