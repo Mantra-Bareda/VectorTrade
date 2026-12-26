@@ -1,0 +1,14 @@
+{
+  "name": "vectortrade-public",
+  "version": "1.0.0",
+  "description": "Public showcase web terminal for VectorTrade Global Strategy ML signals with IP and account rate limiting.",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node tests/run_tests.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
