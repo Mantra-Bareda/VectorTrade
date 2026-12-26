@@ -3,18 +3,7 @@
 .env.local
 .env.*.local
 
-# Runtime Storage
-/data/
-*.db
-*.sqlite
-
-# Dependencies & Build Artifacts
-node_modules/
-.vercel/
-dist/
+# OS & Logs
 .DS_Store
 Thumbs.db
-
-# Logs
 *.log
-npm-debug.log*
