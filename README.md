@@ -1,21 +1,21 @@
 # VectorTrade Public Showcase
 
-Pure static frontend terminal for **VectorTrade Global Strategy ML (v4.0.0)** across the **207 NSE Nifty 200** stock universe. Built strictly with HTML, CSS, and vanilla JavaScript (zero backend required), fetching single-stock predictions directly from the Oracle Cloud inference endpoint (protected server-side by per-key rate limits).
+Static frontend terminal for **VectorTrade Global Strategy (v4.0.0)** across the **207 NSE Nifty 200** stock universe, deployed on **Vercel** while fetching live predictions from the Oracle Cloud ML engine.
 
-## Features
+## Architecture
 
-- **Pure Static Architecture**: Deploy directly to any static host or serve locally with `python -m http.server` / `npx serve`.
-- **207-Stock Searchable Selector**: Instant filtering by symbol, company name, or sector, plus sector dropdown and quick-pick chips.
-- **Client-Side IP & Account Rate Limiting (Checked Before Calling Oracle)**:
-  - **Guest Visitors (IP-Bound)**: Detects visitor IP (`api.ipify.org`) and enforces `1 stock analysis per day per IP` (IST calendar day). Attempting a second stock opens the Sign In / Register gate without sending any request to Oracle.
-  - **Registered Members**: Client-side accounts stored with SHA-256 salted password hashes in `localStorage`, unlocking up to `3 stock analyses per minute` with a live sliding-window cooldown timer.
-- **Trade Geometry & Confidence UI**: Signal & Direction hero badge, proportional SVG price ladder (`Stop Loss`, `Entry`, `Close`, `Target`), Risk/Reward ratio, 4-metric ML probability matrix, telemetry provenance strip, and session history cache.
+- **Frontend (`index.html`, `analyze.html`, `login.html`, `register.html`, `assets/`, `data/`)**: Pure HTML, CSS, and vanilla JavaScript with client-side IP detection (`1 stock/day` guest limit), local member accounts (`3 stocks/minute` sliding window), holdout performance chart (`data/performance.json`), and 207-stock searchable selector (`data/stocks.json`).
+- **Vercel HTTPS Relay (`api/global.js`, `vercel.json`)**: Because the Oracle inference server runs over `http://130.210.73.64:8080`, browsers block direct `http://` calls from `https://*.vercel.app` origins (Mixed Content). When served over `https://`, the frontend calls `/api/global?symbol=...`, and Vercel's lightweight serverless relay forwards the request server-side to Oracle. When served locally over `http://`, the browser calls Oracle directly.
 
 ## Local Preview
 
 ```bash
 python -m http.server 8080
 ```
-Then open `http://localhost:8080`.
+Open `http://localhost:8080`.
 
-> **Note on HTTPS Origins:** Because the Oracle endpoint currently serves over `http://130.210.73.64:8080`, opening the site over `http://` (e.g., `http://localhost:8080`) allows direct browser `fetch()` without mixed-content blocking. If hosted on an `https://` domain, place an HTTPS reverse proxy (such as Cloudflare Tunnel or Nginx+Certbot) in front of the Oracle server and update `ORACLE_BASE_URL` in `assets/js/config.js`.
+## Deploying on Vercel
+
+1. Import `Mantra-Bareda/VectorTrade` into Vercel (Framework Preset: **Other**, Build Command: *(empty)*, Output Directory: `.`).
+2. *(Optional)* Set `ORACLE_BASE_URL` and `ORACLE_API_KEY` in Vercel Project Environment Variables if you want to override the defaults in `api/global.js`.
+3. Deploy — `index.html`, `analyze.html`, and `/api/global` work automatically with zero build step.

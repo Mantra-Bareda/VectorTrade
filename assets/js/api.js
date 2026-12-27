@@ -394,14 +394,17 @@
       };
     }
 
-    const endpoint = `${CFG.ORACLE_BASE_URL}/strategies/api/global/${encodeURIComponent(stockMeta.symbol)}`;
+    const useVercelRelay = window.location.protocol === "https:";
+    const endpoint = useVercelRelay
+      ? `api/global?symbol=${encodeURIComponent(stockMeta.symbol)}`
+      : `${CFG.ORACLE_BASE_URL}/strategies/api/global/${encodeURIComponent(stockMeta.symbol)}`;
     try {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 25000);
       const res = await fetch(endpoint, {
         method: "GET",
         headers: {
-          Authorization: `Bearer ${CFG.ORACLE_API_KEY}`,
+          ...(useVercelRelay ? {} : { Authorization: `Bearer ${CFG.ORACLE_API_KEY}` }),
           Accept: "application/json",
         },
         signal: controller.signal,
