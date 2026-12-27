@@ -3,44 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sign In — VectorTrade</title>
+  <title>Sign in — VectorTrade</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body>
   <header class="vt-header">
     <div class="vt-header-inner">
-      <a href="index.html" class="vt-brand">
-        <span class="vt-brand-mark" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
-            <polyline points="16 7 22 7 22 13" />
-          </svg>
-        </span>
-        <span>VectorTrade</span>
-        <span class="vt-badge-mono">GLOBAL ML</span>
-      </a>
+      <div class="vt-header-left">
+        <a href="index.html" class="vt-brand">VectorTrade</a>
+        <nav class="vt-nav" aria-label="Main navigation">
+          <a href="index.html" class="vt-nav-link">Overview</a>
+          <a href="analyze.html" class="vt-nav-link">Analyzer</a>
+        </nav>
+      </div>
       <div class="vt-header-right">
-        <a href="index.html" class="vt-btn vt-btn-ghost">Back to Terminal</a>
-        <a href="register.html" class="vt-btn vt-btn-primary">Register</a>
+        <a href="register.html" class="vt-btn vt-btn-ghost">Register</a>
       </div>
     </div>
   </header>
 
   <main class="vt-auth-wrap">
-    <section class="vt-card vt-auth-card">
-      <div style="margin-bottom: 22px;">
-        <span class="vt-badge-mono" style="color: var(--accent-blue); border-color: rgba(10,132,255,0.35);">MEMBER ACCESS · 3 STOCKS / MIN</span>
-        <h1 style="margin: 12px 0 6px; font-size: 22px; font-weight: 700; letter-spacing: -0.024em;">Sign in to VectorTrade</h1>
+    <section class="vt-panel vt-auth-card">
+      <div style="margin-bottom: 20px;">
+        <h1 style="margin: 0 0 6px; font-size: 20px; font-weight: 600;">Sign in</h1>
         <p style="margin: 0; font-size: 13px; color: var(--text-secondary);">
-          Continue analyzing the 207 NSE Nifty 200 universe at up to 3 requests per minute.
+          Analyze up to 3 NSE stocks per minute.
         </p>
       </div>
 
       <div id="pendingBanner" class="vt-alert amber hidden" style="margin-bottom: 16px;">
-        <span>Pending analysis: <strong id="pendingSymbolName" class="mono"></strong> will run right after sign in.</span>
+        <span>Pending stock: <strong id="pendingSymbolName" class="mono"></strong> will run after sign in.</span>
       </div>
 
       <div id="authError" class="vt-alert hidden" style="margin-bottom: 16px;">
@@ -49,7 +44,7 @@
 
       <form id="loginForm" novalidate>
         <div class="vt-field">
-          <label for="identifier" class="vt-label">Username or Email</label>
+          <label for="identifier" class="vt-label">Username or email</label>
           <input id="identifier" name="identifier" type="text" class="vt-auth-input" placeholder="trader or name@domain.com" required autocomplete="username" autofocus />
         </div>
 
@@ -57,17 +52,17 @@
           <label for="password" class="vt-label">Password</label>
           <div class="vt-pw-wrap">
             <input id="password" name="password" type="password" class="vt-auth-input" placeholder="Enter your password" required autocomplete="current-password" />
-            <button type="button" class="vt-btn vt-btn-ghost vt-pw-toggle" style="padding: 4px 8px; font-size: 11px;" data-toggle-password="password">Show</button>
+            <button type="button" class="vt-btn vt-btn-ghost vt-pw-toggle" style="padding: 4px 8px; font-size: 12px;" data-toggle-password="password">Show</button>
           </div>
         </div>
 
-        <button id="loginSubmitBtn" type="submit" class="vt-btn vt-btn-primary" style="width: 100%; height: 42px; font-size: 14px; margin-top: 6px;">
-          Sign In
+        <button id="loginSubmitBtn" type="submit" class="vt-btn vt-btn-primary" style="width: 100%; height: 40px; margin-top: 4px;">
+          Sign in
         </button>
       </form>
 
-      <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-hairline); text-align: center; font-size: 13px; color: var(--text-secondary);">
-        Don&rsquo;t have an account? <a href="register.html" style="color: var(--accent-blue); font-weight: 500;">Create one free</a>
+      <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-subtle); font-size: 13px; color: var(--text-secondary);">
+        Need an account? <a href="register.html" style="color: var(--text-primary); font-weight: 500; text-decoration: underline;">Register</a>
       </div>
     </section>
   </main>

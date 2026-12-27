@@ -91,23 +91,23 @@
       const lim = quota.limit ?? 3;
       if (rem > 0) {
         els.quotaPill.classList.add("is-ok");
-        els.quotaText.textContent = `Member · ${rem}/${lim} left / min`;
+        els.quotaText.textContent = `Member · ${rem}/${lim} per min`;
       } else {
         els.quotaPill.classList.add("is-exhausted");
         els.quotaDot.classList.add("amber");
         const sec = quota.retryAfterSeconds || 60;
-        els.quotaText.textContent = `Rate limit · wait ${sec}s`;
+        els.quotaText.textContent = `Wait ${sec}s`;
       }
     } else {
       const rem = quota.remaining ?? 0;
       const lim = quota.limit ?? 1;
       if (rem > 0) {
         els.quotaPill.classList.add("is-ok");
-        els.quotaText.textContent = `Free IP · ${rem}/${lim} left today`;
+        els.quotaText.textContent = `Guest · ${rem}/${lim} today`;
       } else {
         els.quotaPill.classList.add("is-exhausted");
         els.quotaDot.classList.add("amber");
-        els.quotaText.textContent = `Free IP · 0/${lim} left · Sign in for 3/min`;
+        els.quotaText.textContent = `Guest · 0/${lim} today`;
       }
     }
   }
@@ -286,17 +286,17 @@
 
     const riskX = Math.min(xSl, xEntry);
     const riskW = Math.max(Math.abs(xEntry - xSl), 2);
-    addEl("rect", { x: riskX, y: 56, width: riskW, height: 8, rx: 4, fill: "rgba(255,69,58,0.45)" });
+    addEl("rect", { x: riskX, y: 56, width: riskW, height: 8, rx: 2, fill: "rgba(224,108,101,0.38)" });
 
     const rewX = Math.min(xEntry, xTarget);
     const rewW = Math.max(Math.abs(xTarget - xEntry), 2);
-    addEl("rect", { x: rewX, y: 56, width: rewW, height: 8, rx: 4, fill: "rgba(48,209,88,0.45)" });
+    addEl("rect", { x: rewX, y: 56, width: rewW, height: 8, rx: 2, fill: "rgba(91,185,139,0.38)" });
 
     const points = [
-      { label: "STOP LOSS", val: sl, x: xSl, color: "#FF453A" },
-      { label: "ENTRY", val: entry, x: xEntry, color: "#0A84FF" },
-      { label: "CLOSE", val: close, x: xClose, color: "#F5F5F7" },
-      { label: "TARGET", val: target, x: xTarget, color: "#30D158" },
+      { label: "Stop loss", val: sl, x: xSl, color: "#E06C65" },
+      { label: "Entry", val: entry, x: xEntry, color: "#D8B878" },
+      { label: "Close", val: close, x: xClose, color: "#ECEBE4" },
+      { label: "Target", val: target, x: xTarget, color: "#5BB98B" },
     ].sort((p, q) => p.x - q.x);
 
     points.forEach((pt, idx) => {
@@ -307,7 +307,7 @@
       const lineY2 = isTop ? 56 : 78;
 
       addEl("line", { x1: pt.x, y1: lineY1, x2: pt.x, y2: lineY2, stroke: pt.color, "stroke-width": 1.5, "stroke-opacity": 0.8 });
-      addEl("circle", { cx: pt.x, cy: 60, r: 6, fill: "#000000", stroke: pt.color, "stroke-width": 2.5 });
+      addEl("circle", { cx: pt.x, cy: 60, r: 5.5, fill: "#191917", stroke: pt.color, "stroke-width": 2.2 });
       addEl(
         "text",
         {
@@ -315,8 +315,8 @@
           y: labelY,
           "text-anchor": "middle",
           fill: pt.color,
-          "font-size": 10,
-          "font-family": "JetBrains Mono, monospace",
+          "font-size": 10.5,
+          "font-family": "IBM Plex Mono, monospace",
           "font-weight": 600,
         },
         pt.label
@@ -327,9 +327,9 @@
           x: pt.x,
           y: valY,
           "text-anchor": "middle",
-          fill: "#E5E5EA",
+          fill: "#ECEBE4",
           "font-size": 11,
-          "font-family": "JetBrains Mono, monospace",
+          "font-family": "IBM Plex Mono, monospace",
         },
         `₹${pt.val.toFixed(2)}`
       );
@@ -354,8 +354,54 @@
     const sig = String(a.signal || "HOLD").toUpperCase();
     const badge = document.getElementById("resSignalBadge");
     badge.className = "vt-signal-badge " + (sig === "BUY" ? "buy" : sig === "SELL" ? "sell" : "hold");
-    const arrow = a.direction === "UP" ? "▲" : a.direction === "DOWN" ? "▼" : "●";
-    badge.textContent = `${arrow} ${sig}`;
+    badge.textContent = sig === "BUY" ? "BUY · Take trade" : sig === "SELL" ? "SELL · Bearish" : "HOLD · No trade";
+
+    const confPct = Number(a.consensus_pct ?? 0);
+    const probUp = Number(a.prob_up_pct ?? 0);
+    const probOverall = Number(a.prob_overall_pct ?? 0);
+    const probSlSafe = Number(a.prob_sl_safe_pct ?? 0);
+    const rr = Number(a.rr_ratio ?? 0);
+
+    const gates = [
+      { id: "ProbUp", pass: probUp >= 56.0, actualText: `${probUp.toFixed(1)}%`, barPct: Math.max(0, Math.min(100, probUp)) },
+      { id: "Overall", pass: probOverall >= 26.0, actualText: `${probOverall.toFixed(1)}%`, barPct: Math.max(0, Math.min(100, probOverall)) },
+      { id: "SlSafe", pass: probSlSafe >= 44.0, actualText: `${probSlSafe.toFixed(1)}%`, barPct: Math.max(0, Math.min(100, probSlSafe)) },
+      { id: "Rr", pass: rr >= 1.7, actualText: `1 : ${rr.toFixed(2)}`, barPct: Math.max(0, Math.min(100, (rr / 3.0) * 100)) },
+    ];
+
+    const passedCount = gates.filter((g) => g.pass).length;
+    const confColor = sig === "BUY" ? "var(--gain)" : sig === "SELL" ? "var(--loss)" : "var(--hold)";
+
+    const heroConfEl = document.getElementById("heroConfidenceVal");
+    heroConfEl.textContent = `${confPct.toFixed(1)}%`;
+    heroConfEl.style.color = confColor;
+    document.getElementById("heroTriggerSummary").textContent = `${passedCount}/4 buy gates passed`;
+
+    const trigBig = document.getElementById("triggerConfidenceBig");
+    trigBig.textContent = `${confPct.toFixed(1)}%`;
+    trigBig.style.color = confColor;
+
+    const verdictEl = document.getElementById("triggerVerdictText");
+    if (sig === "BUY") {
+      verdictEl.textContent = "Trade triggered — all 4 ML & risk-reward gates passed.";
+      verdictEl.style.color = "var(--gain)";
+    } else if (sig === "SELL") {
+      verdictEl.textContent = `No buy trade — bearish trigger active (${passedCount}/4 buy gates passed).`;
+      verdictEl.style.color = "var(--loss)";
+    } else {
+      verdictEl.textContent = `No trade — ${passedCount}/4 buy trigger gates passed.`;
+      verdictEl.style.color = "var(--hold)";
+    }
+
+    gates.forEach((g) => {
+      const statusEl = document.getElementById(`gate${g.id}Status`);
+      statusEl.textContent = g.pass ? "PASS" : "FAIL";
+      statusEl.className = `vt-gate-status ${g.pass ? "pass" : "fail"}`;
+      document.getElementById(`gate${g.id}Actual`).textContent = g.actualText;
+      const bar = document.getElementById(`gate${g.id}Bar`);
+      bar.style.width = `${g.barPct}%`;
+      bar.style.background = g.pass ? "var(--gain)" : "var(--loss)";
+    });
 
     document.getElementById("resDirectionText").textContent = `Direction: ${escapeText(a.direction)}`;
     document.getElementById("resStrategyText").textContent = `${escapeText(a.strategy)} · v${escapeText(a.model_version)}`;
@@ -376,16 +422,15 @@
     document.getElementById("resGainPct").textContent = `+${Number(a.pred_gain_pct ?? 0).toFixed(2)}% predicted gain`;
 
     document.getElementById("resRiskShare").textContent = formatInr(a.risk_per_share);
-    const rr = Number(a.rr_ratio ?? 0);
     const rrEl = document.getElementById("resRrRatio");
     rrEl.textContent = `1 : ${rr.toFixed(2)}`;
-    rrEl.style.color = rr >= 1.5 ? "var(--status-green)" : rr >= 1.0 ? "var(--status-amber)" : "var(--status-red)";
+    rrEl.style.color = rr >= 1.7 ? "var(--gain)" : rr >= 1.0 ? "var(--hold)" : "var(--loss)";
 
     const probs = [
-      { id: "probUp", val: Number(a.prob_up_pct ?? 0), color: "#30D158" },
-      { id: "consensus", val: Number(a.consensus_pct ?? 0), color: "#0A84FF" },
-      { id: "probOverall", val: Number(a.prob_overall_pct ?? 0), color: "#5E6AD2" },
-      { id: "probSlSafe", val: Number(a.prob_sl_safe_pct ?? 0), color: "#FF9F0A" },
+      { id: "probUp", val: Number(a.prob_up_pct ?? 0), color: "#5BB98B" },
+      { id: "consensus", val: Number(a.consensus_pct ?? 0), color: "#D8B878" },
+      { id: "probOverall", val: Number(a.prob_overall_pct ?? 0), color: "#A3A29A" },
+      { id: "probSlSafe", val: Number(a.prob_sl_safe_pct ?? 0), color: "#D8A24A" },
     ];
     probs.forEach((p) => {
       const clamped = Math.max(0, Math.min(100, p.val));

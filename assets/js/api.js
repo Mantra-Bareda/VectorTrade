@@ -70,7 +70,7 @@
     for (const url of CFG.IP_LOOKUP_URLS) {
       try {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 3000);
+        const timer = setTimeout(() => controller.abort(), 1500);
         const res = await fetch(url, { signal: controller.signal });
         clearTimeout(timer);
         if (res.ok) {

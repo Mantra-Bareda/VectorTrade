@@ -64,7 +64,7 @@
         return;
       }
 
-      window.location.href = "index.html";
+      window.location.href = "analyze.html";
     });
   }
 
@@ -97,13 +97,13 @@
         return;
       }
 
-      window.location.href = "index.html";
+      window.location.href = "analyze.html";
     });
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     if (getCurrentUser()) {
-      window.location.href = "index.html";
+      window.location.href = "analyze.html";
       return;
     }
     initPasswordToggles();

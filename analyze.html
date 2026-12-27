@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analyzer — VectorTrade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <header class="vt-header">
+    <div class="vt-header-inner">
+      <div class="vt-header-left">
+        <a href="index.html" class="vt-brand">VectorTrade</a>
+        <nav class="vt-nav" aria-label="Main navigation">
+          <a href="index.html" class="vt-nav-link">Overview</a>
+          <a href="analyze.html" class="vt-nav-link active">Analyzer</a>
+        </nav>
+      </div>
+
+      <div class="vt-header-right">
+        <div id="quotaPill" class="vt-quota-pill">
+          <span id="quotaDot" class="vt-dot"></span>
+          <span id="quotaText" class="mono">Checking quota...</span>
+        </div>
+
+        <div id="authGuestActions" class="vt-header-right">
+          <a href="login.html" class="vt-btn vt-btn-ghost">Sign in</a>
+          <a href="register.html" class="vt-btn vt-btn-ghost">Register</a>
+        </div>
+
+        <div id="authUserActions" class="vt-header-right hidden">
+          <span id="authUserLabel" class="vt-badge-mono">@user</span>
+          <button id="logoutBtn" type="button" class="vt-btn vt-btn-ghost">Sign out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="vt-container">
+    <section class="vt-page-head">
+      <div>
+        <h1 class="vt-page-title">Single-stock analyzer</h1>
+        <p class="vt-page-sub">Choose any equity from the 207 NSE Nifty 200 list to fetch the current Global Strategy prediction.</p>
+      </div>
+    </section>
+
+    <!-- Stock Selector Control Deck -->
+    <section class="vt-panel vt-control-deck" aria-label="Stock Selector">
+      <div class="vt-selector-row">
+        <div class="vt-combobox">
+          <div class="vt-input-wrap">
+            <span class="vt-input-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+            </span>
+            <input
+              id="stockSearchInput"
+              type="text"
+              class="vt-input"
+              placeholder="Search 207 NSE stocks by symbol, company, or sector..."
+              autocomplete="off"
+              role="combobox"
+              aria-expanded="false"
+              aria-controls="stockDropdownList"
+              aria-label="Search 207 NSE stocks"
+            />
+            <div class="vt-input-actions">
+              <button id="clearSearchBtn" type="button" class="vt-icon-btn" aria-label="Clear search" title="Clear">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+              <button id="toggleDropdownBtn" type="button" class="vt-icon-btn" aria-label="Toggle dropdown" title="Browse all stocks">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="stockDropdown" class="vt-dropdown">
+            <div class="vt-dropdown-meta">
+              <span id="dropdownCountText">207 matching stocks</span>
+              <span class="mono">Up/Down · Enter</span>
+            </div>
+            <ul id="stockDropdownList" class="vt-dropdown-list" role="listbox"></ul>
+          </div>
+        </div>
+
+        <button id="analyzeBtn" type="button" class="vt-btn vt-btn-primary" style="height: 40px; padding: 0 20px;">
+          <span id="analyzeBtnText">Analyze stock</span>
+        </button>
+      </div>
+
+      <div class="vt-chips-bar">
+        <div class="vt-chip-group">
+          <span class="vt-chip-label">Quick picks</span>
+          <button type="button" class="vt-chip active" data-quick-pick="RELIANCE">RELIANCE</button>
+          <button type="button" class="vt-chip" data-quick-pick="TCS">TCS</button>
+          <button type="button" class="vt-chip" data-quick-pick="HDFCBANK">HDFCBANK</button>
+          <button type="button" class="vt-chip" data-quick-pick="INFY">INFY</button>
+          <button type="button" class="vt-chip" data-quick-pick="ICICIBANK">ICICIBANK</button>
+          <button type="button" class="vt-chip" data-quick-pick="SBIN">SBIN</button>
+          <button type="button" class="vt-chip" data-quick-pick="BHARTIARTL">BHARTIARTL</button>
+          <button type="button" class="vt-chip" data-quick-pick="TATAPOWER">TATAPOWER</button>
+        </div>
+
+        <div class="vt-chip-group">
+          <label for="sectorFilter" class="vt-chip-label">Sector</label>
+          <select id="sectorFilter" class="vt-sector-select" aria-label="Filter by sector"></select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Inline Alert Banner -->
+    <div id="alertBanner" class="vt-alert hidden" role="alert">
+      <span id="alertBannerText"></span>
+      <span id="alertCountdown" class="vt-badge-mono hidden"></span>
+    </div>
+
+    <!-- Empty State -->
+    <section id="emptyState" class="vt-panel vt-empty-panel">
+      <div>
+        <h2 style="margin: 0 0 8px; font-size: 16px; font-weight: 600;">Select a stock to run inference</h2>
+        <p style="margin: 0; font-size: 13.5px; color: var(--text-secondary); line-height: 1.55;">
+          Pick a symbol from the list above and click Analyze stock to query the Oracle Cloud model for signal direction, entry, stop-loss, and target prices.
+        </p>
+      </div>
+      <div style="border-left: 1px solid var(--border-subtle); padding-left: 20px;">
+        <div style="font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">Request limits</div>
+        <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
+          <div>Guest (per IP): 1 stock per day</div>
+          <div>Signed in: 3 stocks per minute</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loading Skeleton -->
+    <section id="loadingSkeleton" class="vt-skeleton-grid hidden" aria-hidden="true">
+      <div class="vt-skel" style="height: 108px;"></div>
+      <div class="vt-skel" style="height: 300px;"></div>
+    </section>
+
+    <!-- Analysis Output -->
+    <section id="resultsContainer" class="vt-results-wrap hidden" aria-live="polite">
+      <article class="vt-panel vt-signal-hero">
+        <div>
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <h2 id="resSymbol" class="mono" style="margin: 0; font-size: 22px; font-weight: 600;">--</h2>
+            <span id="resSector" class="vt-stock-sector">--</span>
+          </div>
+          <p id="resName" style="margin: 4px 0 0; font-size: 13.5px; color: var(--text-secondary);">--</p>
+          <div class="vt-meta-row">
+            <span>Signal date <strong id="resSignalDate">--</strong></span>
+            <span>Execution date <strong id="resExecDate">--</strong></span>
+            <span>Phase <strong id="resMarketPhase">--</strong></span>
+          </div>
+        </div>
+
+        <div class="vt-hero-decision">
+          <div class="vt-confidence-callout">
+            <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 2px;">ML Confidence</div>
+            <div id="heroConfidenceVal" class="vt-confidence-big">--</div>
+            <div id="heroTriggerSummary" style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">--</div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px;">
+            <div id="resSignalBadge" class="vt-signal-badge hold">--</div>
+            <div id="resDirectionText" class="mono" style="font-size: 12px; color: var(--text-secondary);">Direction: --</div>
+            <div id="resStrategyText" class="mono" style="font-size: 11.5px; color: var(--text-muted);">--</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Prominent ML Confidence & Trade Trigger Gate -->
+      <article class="vt-panel vt-trigger-card">
+        <div class="vt-trigger-top">
+          <div>
+            <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 4px;">ML Confidence &amp; Trade Trigger</div>
+            <div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;">
+              <span id="triggerConfidenceBig" class="vt-trigger-score">--</span>
+              <span id="triggerVerdictText" style="font-size: 14px; font-weight: 500; color: var(--text-primary);">--</span>
+            </div>
+          </div>
+          <span id="triggerRuleBadge" class="vt-badge-mono">All 4 gates required for BUY</span>
+        </div>
+
+        <div class="vt-trigger-grid">
+          <div class="vt-gate-item">
+            <div class="vt-gate-top">
+              <span class="vt-gate-name">Probability Up</span>
+              <span id="gateProbUpStatus" class="vt-gate-status fail">--</span>
+            </div>
+            <div class="vt-gate-nums">
+              <span id="gateProbUpActual" style="color: var(--text-primary); font-weight: 600;">--</span>
+              <span>Trigger &ge; 56.0%</span>
+            </div>
+            <div class="vt-gate-track">
+              <div id="gateProbUpBar" class="vt-gate-fill" style="width: 0%;"></div>
+              <div class="vt-gate-thresh" style="left: 56%;" title="Required: 56%"></div>
+            </div>
+          </div>
+
+          <div class="vt-gate-item">
+            <div class="vt-gate-top">
+              <span class="vt-gate-name">Overall Conviction</span>
+              <span id="gateOverallStatus" class="vt-gate-status fail">--</span>
+            </div>
+            <div class="vt-gate-nums">
+              <span id="gateOverallActual" style="color: var(--text-primary); font-weight: 600;">--</span>
+              <span>Trigger &ge; 26.0%</span>
+            </div>
+            <div class="vt-gate-track">
+              <div id="gateOverallBar" class="vt-gate-fill" style="width: 0%;"></div>
+              <div class="vt-gate-thresh" style="left: 26%;" title="Required: 26%"></div>
+            </div>
+          </div>
+
+          <div class="vt-gate-item">
+            <div class="vt-gate-top">
+              <span class="vt-gate-name">Stop-Loss Safety</span>
+              <span id="gateSlSafeStatus" class="vt-gate-status fail">--</span>
+            </div>
+            <div class="vt-gate-nums">
+              <span id="gateSlSafeActual" style="color: var(--text-primary); font-weight: 600;">--</span>
+              <span>Trigger &ge; 44.0%</span>
+            </div>
+            <div class="vt-gate-track">
+              <div id="gateSlSafeBar" class="vt-gate-fill" style="width: 0%;"></div>
+              <div class="vt-gate-thresh" style="left: 44%;" title="Required: 44%"></div>
+            </div>
+          </div>
+
+          <div class="vt-gate-item">
+            <div class="vt-gate-top">
+              <span class="vt-gate-name">Reward to Risk Ratio</span>
+              <span id="gateRrStatus" class="vt-gate-status fail">--</span>
+            </div>
+            <div class="vt-gate-nums">
+              <span id="gateRrActual" style="color: var(--text-primary); font-weight: 600;">--</span>
+              <span>Trigger &ge; 1 : 1.70</span>
+            </div>
+            <div class="vt-gate-track">
+              <div id="gateRrBar" class="vt-gate-fill" style="width: 0%;"></div>
+              <div class="vt-gate-thresh" style="left: 56.7%;" title="Required: 1.70"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="vt-panel vt-section-card">
+        <div class="vt-section-head">
+          <h3 class="vt-section-title">Price geometry</h3>
+          <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap; font-size: 12.5px; color: var(--text-secondary);">
+            <span>Risk / share <strong id="resRiskShare" class="mono" style="color: var(--text-primary);">--</strong></span>
+            <span>Reward to risk <strong id="resRrRatio" class="mono">--</strong></span>
+          </div>
+        </div>
+        <div id="resPriceLadder" class="vt-ladder-box"></div>
+      </article>
+
+      <div class="vt-analysis-split">
+        <article class="vt-panel vt-section-card">
+          <div class="vt-section-head" style="margin-bottom: 8px;">
+            <h3 class="vt-section-title">Execution levels</h3>
+            <span class="vt-badge-mono">INR</span>
+          </div>
+          <ul class="vt-ledger-list">
+            <li class="vt-ledger-row">
+              <span class="vt-ledger-key">Last close</span>
+              <span id="resClosePrice" class="vt-ledger-val">--</span>
+            </li>
+            <li class="vt-ledger-row">
+              <span class="vt-ledger-key">Model entry</span>
+              <span id="resEntryPrice" class="vt-ledger-val" style="color: var(--cta-bg);">--</span>
+            </li>
+            <li class="vt-ledger-row">
+              <div>
+                <div class="vt-ledger-key">Stop loss</div>
+                <div id="resSlPct" style="font-size: 11.5px; color: var(--text-muted);">--</div>
+              </div>
+              <span id="resSlPrice" class="vt-ledger-val" style="color: var(--loss);">--</span>
+            </li>
+            <li class="vt-ledger-row">
+              <div>
+                <div class="vt-ledger-key">Target price</div>
+                <div id="resGainPct" style="font-size: 11.5px; color: var(--text-muted);">--</div>
+              </div>
+              <span id="resTargetPrice" class="vt-ledger-val" style="color: var(--gain);">--</span>
+            </li>
+          </ul>
+        </article>
+
+        <article class="vt-panel vt-section-card">
+          <div class="vt-section-head" style="margin-bottom: 12px;">
+            <h3 class="vt-section-title">Model confidence</h3>
+            <span class="vt-badge-mono">XGBoost</span>
+          </div>
+
+          <div class="vt-prob-row">
+            <div class="vt-prob-head">
+              <span style="color: var(--text-secondary);">Probability up</span>
+              <span id="probUpVal" class="mono" style="font-weight: 600;">--</span>
+            </div>
+            <div class="vt-prob-bar-track"><div id="probUpBar" class="vt-prob-bar-fill" style="width: 0%;"></div></div>
+          </div>
+
+          <div class="vt-prob-row">
+            <div class="vt-prob-head">
+              <span style="color: var(--text-secondary);">Ensemble consensus</span>
+              <span id="consensusVal" class="mono" style="font-weight: 600;">--</span>
+            </div>
+            <div class="vt-prob-bar-track"><div id="consensusBar" class="vt-prob-bar-fill" style="width: 0%;"></div></div>
+          </div>
+
+          <div class="vt-prob-row">
+            <div class="vt-prob-head">
+              <span style="color: var(--text-secondary);">Overall conviction</span>
+              <span id="probOverallVal" class="mono" style="font-weight: 600;">--</span>
+            </div>
+            <div class="vt-prob-bar-track"><div id="probOverallBar" class="vt-prob-bar-fill" style="width: 0%;"></div></div>
+          </div>
+
+          <div class="vt-prob-row">
+            <div class="vt-prob-head">
+              <span style="color: var(--text-secondary);">Stop-loss safety</span>
+              <span id="probSlSafeVal" class="mono" style="font-weight: 600;">--</span>
+            </div>
+            <div class="vt-prob-bar-track"><div id="probSlSafeBar" class="vt-prob-bar-fill" style="width: 0%;"></div></div>
+          </div>
+        </article>
+      </div>
+
+      <article class="vt-panel vt-telemetry-strip">
+        <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+          <span>Source <strong id="resDataSource" class="mono" style="color: var(--text-primary);">--</strong></span>
+          <span>Saved <strong id="resSavedDate" class="mono" style="color: var(--text-primary);">--</strong></span>
+          <span>Cache <strong id="resCacheStatus" class="mono" style="color: var(--text-primary);">--</strong></span>
+          <span>Latency <strong id="resLatency" class="mono" style="color: var(--text-primary);">--</strong></span>
+        </div>
+        <button id="copyJsonBtn" type="button" class="vt-btn" style="padding: 4px 10px; font-size: 12px;">Copy JSON</button>
+      </article>
+    </section>
+
+    <section id="historySection" class="vt-panel vt-history-bar hidden" style="margin-top: 16px;">
+      <div style="margin-bottom: 8px;">
+        <span class="vt-chip-label" style="margin: 0;">Session history</span>
+      </div>
+      <div id="historyChips" class="vt-history-chips"></div>
+    </section>
+  </main>
+
+  <!-- Rate Limit Auth Gate Modal -->
+  <div id="gateModal" class="vt-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="gateModalTitle">
+    <div class="vt-modal">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+        <span class="vt-badge-mono" style="color: var(--hold); border-color: var(--hold-border);">Daily IP limit reached</span>
+        <button id="gateCloseBtn" type="button" class="vt-icon-btn" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <h2 id="gateModalTitle" style="margin: 0 0 8px; font-size: 18px;">
+        Sign in to analyze <span id="gateStockName" class="mono">this stock</span>
+      </h2>
+      <p style="margin: 0 0 16px; font-size: 13px; color: var(--text-secondary); line-height: 1.55;">
+        Guest access is limited to 1 stock per day per IP address. Sign in or create an account for 3 stock analyses per minute. Your selected stock will run automatically after signing in.
+      </p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <a id="gateLoginLink" href="login.html" class="vt-btn">Sign in</a>
+        <a id="gateRegisterLink" href="register.html" class="vt-btn vt-btn-primary">Create account</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/analyzer.js"></script>
+</body>
+</html>

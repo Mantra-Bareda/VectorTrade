@@ -3,334 +3,115 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VectorTrade — Global Strategy ML Signal Terminal</title>
+  <title>VectorTrade — NSE Global Strategy Holdout Results</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body>
   <header class="vt-header">
     <div class="vt-header-inner">
-      <a href="index.html" class="vt-brand">
-        <span class="vt-brand-mark" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
-            <polyline points="16 7 22 7 22 13" />
-          </svg>
-        </span>
-        <span>VectorTrade</span>
-        <span class="vt-badge-mono">GLOBAL ML</span>
-      </a>
+      <div class="vt-header-left">
+        <a href="index.html" class="vt-brand">VectorTrade</a>
+        <nav class="vt-nav" aria-label="Main navigation">
+          <a href="index.html" class="vt-nav-link active">Overview</a>
+          <a href="analyze.html" class="vt-nav-link">Analyzer</a>
+        </nav>
+      </div>
 
       <div class="vt-header-right">
         <div id="quotaPill" class="vt-quota-pill">
           <span id="quotaDot" class="vt-dot"></span>
-          <span id="quotaText" class="mono">Checking quota...</span>
+          <span id="quotaText" class="mono">Guest · 1/1 today</span>
         </div>
 
         <div id="authGuestActions" class="vt-header-right">
-          <a href="login.html" class="vt-btn">Sign In</a>
-          <a href="register.html" class="vt-btn vt-btn-primary">Register</a>
+          <a href="login.html" class="vt-btn vt-btn-ghost">Sign in</a>
+          <a href="register.html" class="vt-btn vt-btn-ghost">Register</a>
         </div>
 
         <div id="authUserActions" class="vt-header-right hidden">
-          <span id="authUserLabel" class="vt-badge-mono" style="color: var(--text-primary);">@user</span>
-          <button id="logoutBtn" type="button" class="vt-btn vt-btn-ghost">Sign Out</button>
+          <span id="authUserLabel" class="vt-badge-mono">@user</span>
+          <button id="logoutBtn" type="button" class="vt-btn vt-btn-ghost">Sign out</button>
         </div>
       </div>
     </div>
   </header>
 
   <main class="vt-container">
-    <section class="vt-hero">
-      <div>
-        <h1 class="vt-hero-title">Global Strategy ML Signal Terminal</h1>
-        <p class="vt-hero-sub">
-          Select any equity from the 207 NSE Nifty 200 universe to evaluate live directional signals, trade geometry, and ensemble probabilities.
-        </p>
-      </div>
-      <div class="vt-badge-mono">MODEL v4.0.0 · 50MA + BB PULLBACK</div>
-    </section>
-
-    <!-- Stock Selector Control Deck -->
-    <section class="vt-card vt-control-deck" aria-label="Stock Selector">
-      <div class="vt-selector-row">
-        <div class="vt-combobox">
-          <div class="vt-input-wrap">
-            <span class="vt-input-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-            </span>
-            <input
-              id="stockSearchInput"
-              type="text"
-              class="vt-input"
-              placeholder="Search 207 NSE stocks by symbol, company, or sector..."
-              autocomplete="off"
-              role="combobox"
-              aria-expanded="false"
-              aria-controls="stockDropdownList"
-              aria-label="Search 207 NSE stocks"
-            />
-            <div class="vt-input-actions">
-              <button id="clearSearchBtn" type="button" class="vt-icon-btn" aria-label="Clear search" title="Clear">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              </button>
-              <button id="toggleDropdownBtn" type="button" class="vt-icon-btn" aria-label="Toggle dropdown" title="Browse all stocks">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div id="stockDropdown" class="vt-dropdown">
-            <div class="vt-dropdown-meta">
-              <span id="dropdownCountText">207 matching stocks</span>
-              <span class="mono">↑↓ Navigate · Enter Select</span>
-            </div>
-            <ul id="stockDropdownList" class="vt-dropdown-list" role="listbox"></ul>
-          </div>
-        </div>
-
-        <button id="analyzeBtn" type="button" class="vt-btn vt-btn-primary" style="height: 44px; padding: 0 22px; font-size: 14px;">
-          <span id="analyzeBtnText">Analyze Stock</span>
-        </button>
-      </div>
-
-      <div class="vt-chips-bar">
-        <div class="vt-chip-group">
-          <span class="vt-chip-label">Quick Picks</span>
-          <button type="button" class="vt-chip active" data-quick-pick="RELIANCE">RELIANCE</button>
-          <button type="button" class="vt-chip" data-quick-pick="TCS">TCS</button>
-          <button type="button" class="vt-chip" data-quick-pick="HDFCBANK">HDFCBANK</button>
-          <button type="button" class="vt-chip" data-quick-pick="INFY">INFY</button>
-          <button type="button" class="vt-chip" data-quick-pick="ICICIBANK">ICICIBANK</button>
-          <button type="button" class="vt-chip" data-quick-pick="SBIN">SBIN</button>
-          <button type="button" class="vt-chip" data-quick-pick="BHARTIARTL">BHARTIARTL</button>
-          <button type="button" class="vt-chip" data-quick-pick="TATAPOWER">TATAPOWER</button>
-        </div>
-
-        <div class="vt-chip-group">
-          <label for="sectorFilter" class="vt-chip-label">Sector</label>
-          <select id="sectorFilter" class="vt-sector-select" aria-label="Filter by sector"></select>
-        </div>
-      </div>
-    </section>
-
-    <!-- Inline Alert Banner -->
-    <div id="alertBanner" class="vt-alert hidden" role="alert">
-      <span id="alertBannerText"></span>
-      <span id="alertCountdown" class="vt-badge-mono hidden"></span>
-    </div>
-
-    <!-- Empty State -->
-    <section id="emptyState" class="vt-empty-grid">
-      <div class="vt-card vt-empty-main">
-        <div>
-          <span class="vt-badge-mono" style="color: var(--accent-blue); border-color: rgba(10,132,255,0.35);">READY FOR INFERENCE</span>
-          <h2 style="margin: 14px 0 8px; font-size: 20px; letter-spacing: -0.02em;">Select a stock and run Global ML v4.0.0</h2>
-          <p style="margin: 0; font-size: 13.5px; color: var(--text-secondary); line-height: 1.6;">
-            Requests are routed through the VectorTrade gateway, enforcing fair IP &amp; member rate limits before invoking the Oracle ML engine. Each analysis evaluates directional conviction, stop-loss safety, entry geometry, and target reward-to-risk.
-          </p>
-        </div>
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
-          <div class="vt-card-sub" style="padding: 12px;">
-            <div style="font-size: 11px; color: var(--text-muted);">UNIVERSE</div>
-            <div class="mono" style="font-size: 16px; font-weight: 600; margin-top: 4px;">207 NSE</div>
-          </div>
-          <div class="vt-card-sub" style="padding: 12px;">
-            <div style="font-size: 11px; color: var(--text-muted);">SIGNAL TIERS</div>
-            <div class="mono" style="font-size: 16px; font-weight: 600; margin-top: 4px;">BUY / SELL / HOLD</div>
-          </div>
-          <div class="vt-card-sub" style="padding: 12px;">
-            <div style="font-size: 11px; color: var(--text-muted);">CACHE MODE</div>
-            <div class="mono" style="font-size: 16px; font-weight: 600; margin-top: 4px;">IST EOD SMART</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="vt-card" style="padding: 24px;">
-        <h3 style="margin: 0 0 14px; font-size: 14px; font-weight: 600;">Access &amp; Rate-Limit Tiers</h3>
-        <div class="vt-tier-list">
-          <div class="vt-tier-item">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <strong style="font-size: 13px;">Guest Visitor (IP-Bound)</strong>
-              <span class="vt-badge-mono">1 / DAY</span>
-            </div>
-            <p style="margin: 6px 0 0; font-size: 12.5px; color: var(--text-secondary); line-height: 1.45;">
-              No sign-in required for your first stock analysis each day. A second lookup prompts login or free registration.
-            </p>
-          </div>
-          <div class="vt-tier-item">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <strong style="font-size: 13px; color: var(--status-green);">Registered Member</strong>
-              <span class="vt-badge-mono" style="color: var(--status-green); border-color: var(--status-green-border);">3 / MINUTE</span>
-            </div>
-            <p style="margin: 6px 0 0; font-size: 12.5px; color: var(--text-secondary); line-height: 1.45;">
-              Sign in or register for free to analyze up to 3 stocks per minute with no daily cap.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Loading Skeleton -->
-    <section id="loadingSkeleton" class="vt-skeleton-grid hidden" aria-hidden="true">
-      <div class="vt-skel" style="height: 124px;"></div>
-      <div class="vt-skel" style="height: 290px;"></div>
-      <div class="vt-skel" style="height: 150px;"></div>
-    </section>
-
-    <!-- Analysis Output -->
-    <section id="resultsContainer" class="vt-results-wrap hidden" aria-live="polite">
-      <!-- 1. Signal Hero -->
-      <article class="vt-card vt-signal-hero">
-        <div>
-          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-            <h2 id="resSymbol" class="mono" style="margin: 0; font-size: 24px; font-weight: 700;">--</h2>
-            <span id="resSector" class="vt-stock-sector">--</span>
-          </div>
-          <p id="resName" style="margin: 4px 0 0; font-size: 13.5px; color: var(--text-secondary);">--</p>
-          <div class="vt-meta-pills">
-            <span class="vt-meta-pill">Signal Date: <strong id="resSignalDate">--</strong></span>
-            <span class="vt-meta-pill">Exec Date: <strong id="resExecDate">--</strong></span>
-            <span class="vt-meta-pill">Phase: <strong id="resMarketPhase">--</strong></span>
-          </div>
-        </div>
-
-        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
-          <div id="resSignalBadge" class="vt-signal-badge hold">--</div>
-          <div id="resDirectionText" class="mono" style="font-size: 12px; color: var(--text-secondary);">Direction: --</div>
-          <div id="resStrategyText" class="mono" style="font-size: 11px; color: var(--text-muted);">--</div>
-        </div>
-      </article>
-
-      <!-- 2. Trade Geometry & Price Ladder -->
-      <article class="vt-card vt-section-card">
-        <div class="vt-section-head">
-          <h3 class="vt-section-title">Trade Execution Plan &amp; Price Geometry</h3>
-          <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
-            <span style="font-size: 12px; color: var(--text-secondary);">Risk / Share: <strong id="resRiskShare" class="mono" style="color: var(--text-primary);">--</strong></span>
-            <span style="font-size: 12px; color: var(--text-secondary);">Reward : Risk <strong id="resRrRatio" class="mono">--</strong></span>
-          </div>
-        </div>
-
-        <div id="resPriceLadder" class="vt-ladder-box"></div>
-
-        <div class="vt-kpi-grid-4">
-          <div class="vt-kpi-tile">
-            <div class="vt-kpi-label"><span>Last Close</span><span class="mono">EOD</span></div>
-            <div id="resClosePrice" class="vt-kpi-val">--</div>
-            <div class="vt-kpi-sub">Reference closing price</div>
-          </div>
-          <div class="vt-kpi-tile">
-            <div class="vt-kpi-label"><span>Model Entry</span><span class="mono" style="color: var(--accent-blue);">LIMIT</span></div>
-            <div id="resEntryPrice" class="vt-kpi-val" style="color: #60a5fa;">--</div>
-            <div class="vt-kpi-sub">Computed pullback entry</div>
-          </div>
-          <div class="vt-kpi-tile">
-            <div class="vt-kpi-label"><span>Stop Loss</span><span class="mono" style="color: var(--status-red);">SL</span></div>
-            <div id="resSlPrice" class="vt-kpi-val" style="color: var(--status-red);">--</div>
-            <div id="resSlPct" class="vt-kpi-sub">--</div>
-          </div>
-          <div class="vt-kpi-tile">
-            <div class="vt-kpi-label"><span>Target Price</span><span class="mono" style="color: var(--status-green);">TGT</span></div>
-            <div id="resTargetPrice" class="vt-kpi-val" style="color: var(--status-green);">--</div>
-            <div id="resGainPct" class="vt-kpi-sub">--</div>
-          </div>
-        </div>
-      </article>
-
-      <!-- 3. ML Confidence Breakdown -->
-      <article class="vt-card vt-section-card">
-        <div class="vt-section-head">
-          <h3 class="vt-section-title">ML Model Confidence &amp; Probability Matrix</h3>
-          <span class="vt-badge-mono">XGBOOST ENSEMBLE</span>
-        </div>
-
-        <div class="vt-kpi-grid-4">
-          <div class="vt-kpi-tile">
-            <div class="vt-kpi-label"><span>Probability Up</span><span title="Binary classifier probability of positive upside move">?</span></div>
-            <div id="probUpVal" class="vt-kpi-val">--</div>
-            <div class="vt-prob-bar-track"><div id="probUpBar" class="vt-prob-bar-fill" style="width: 0%;"></div></div>
-            <div class="vt-kpi-sub">Directional upside score</div>
-          </div>
-          <div class="vt-kpi-tile">
-            <div class="vt-kpi-label"><span>Ensemble Consensus</span><span title="Agreement percentage across Global ML tree classifiers">?</span></div>
-            <div id="consensusVal" class="vt-kpi-val">--</div>
-            <div class="vt-prob-bar-track"><div id="consensusBar" class="vt-prob-bar-fill" style="width: 0%;"></div></div>
-            <div class="vt-kpi-sub">Cross-model agreement</div>
-          </div>
-          <div class="vt-kpi-tile">
-            <div class="vt-kpi-label"><span>Overall Conviction</span><span title="Composite qualification probability for the setup">?</span></div>
-            <div id="probOverallVal" class="vt-kpi-val">--</div>
-            <div class="vt-prob-bar-track"><div id="probOverallBar" class="vt-prob-bar-fill" style="width: 0%;"></div></div>
-            <div class="vt-kpi-sub">Composite setup score</div>
-          </div>
-          <div class="vt-kpi-tile">
-            <div class="vt-kpi-label"><span>SL Safety Prob</span><span title="Estimated probability that price stays above Stop Loss">?</span></div>
-            <div id="probSlSafeVal" class="vt-kpi-val">--</div>
-            <div class="vt-prob-bar-track"><div id="probSlSafeBar" class="vt-prob-bar-fill" style="width: 0%;"></div></div>
-            <div class="vt-kpi-sub">Stop-loss survival odds</div>
-          </div>
-        </div>
-      </article>
-
-      <!-- 4. Telemetry & Provenance -->
-      <article class="vt-card vt-telemetry-strip">
-        <div style="display: flex; gap: 18px; flex-wrap: wrap;">
-          <span>Source: <strong id="resDataSource" class="mono" style="color: var(--text-primary);">--</strong></span>
-          <span>Saved Date: <strong id="resSavedDate" class="mono" style="color: var(--text-primary);">--</strong></span>
-          <span>Cache: <strong id="resCacheStatus" class="mono" style="color: var(--text-primary);">--</strong></span>
-          <span>Latency: <strong id="resLatency" class="mono" style="color: var(--text-primary);">--</strong></span>
-        </div>
-        <button id="copyJsonBtn" type="button" class="vt-btn" style="padding: 6px 12px; font-size: 12px;">Copy JSON</button>
-      </article>
-    </section>
-
-    <!-- Session History -->
-    <section id="historySection" class="vt-card vt-history-bar hidden" style="margin-top: 16px;">
-      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
-        <span class="vt-chip-label" style="margin: 0;">Session Analyzed Stocks (Cached Locally)</span>
-      </div>
-      <div id="historyChips" class="vt-history-chips"></div>
-    </section>
-  </main>
-
-  <!-- Rate Limit Auth Gate Modal -->
-  <div id="gateModal" class="vt-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="gateModalTitle">
-    <div class="vt-modal">
-      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
-        <span class="vt-badge-mono" style="color: var(--status-amber); border-color: var(--status-amber-border);">FREE IP LIMIT REACHED</span>
-        <button id="gateCloseBtn" type="button" class="vt-icon-btn" aria-label="Close modal">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
-      </div>
-      <h2 id="gateModalTitle" style="margin: 0 0 8px; font-size: 19px; letter-spacing: -0.02em;">
-        Sign in to analyze <span id="gateStockName" class="mono" style="color: var(--accent-blue);">this stock</span>
-      </h2>
-      <p style="margin: 0 0 20px; font-size: 13.5px; color: var(--text-secondary); line-height: 1.55;">
-        Anonymous visitors can run <strong>1 stock analysis per day per IP address</strong>. Sign in or create a free account to unlock <strong>3 stock analyses per minute</strong>—your selected stock will run automatically after signing in.
+    <!-- Left-aligned hero: plain factual explanation + 1 main button -->
+    <section class="vt-home-hero">
+      <h1 class="vt-home-title">Stock signal evaluation for NSE Nifty 200.</h1>
+      <p class="vt-home-sub">
+        VectorTrade runs trained XGBoost models on 207 Indian equities to score 50-day moving average pullbacks and return entry, stop-loss, and target price levels from the Oracle Cloud inference server. Guests can run 1 stock per day by IP; signed-in users can run 3 per minute.
       </p>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-        <a id="gateLoginLink" href="login.html" class="vt-btn">Sign In</a>
-        <a id="gateRegisterLink" href="register.html" class="vt-btn vt-btn-primary">Create Account</a>
+      <a href="analyze.html" class="vt-btn vt-btn-primary">Analyze a stock</a>
+    </section>
+
+    <!-- Single focal results panel -->
+    <section class="vt-panel vt-showcase-panel" aria-label="1-year holdout test results">
+      <div class="vt-chart-pane">
+        <div class="vt-chart-head">
+          <div>
+            <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 4px;">1-year blind holdout return</div>
+            <div id="perfGain" class="vt-hero-figure">+27.98%</div>
+            <div class="vt-inline-meta">
+              <span>Max drawdown <strong id="perfDd" class="mono" style="color: var(--loss);">-6.22%</strong></span>
+              <span>Return / DD <strong id="perfRetDd" class="mono" style="color: var(--text-primary);">4.50x</strong></span>
+            </div>
+          </div>
+          <span id="perfWindow" class="vt-badge-mono">2025-12-01 to 2026-11-18</span>
+        </div>
+
+        <div id="equityChartContainer" class="vt-chart-wrap">
+          <div id="chartTooltip" class="vt-chart-tooltip"></div>
+        </div>
       </div>
-    </div>
-  </div>
+
+      <div class="vt-ledger-pane">
+        <div>
+          <h2 class="vt-ledger-title">Holdout audit</h2>
+          <p class="vt-ledger-sub">Global Strategy XGB-Top80 V4 trained on 2021–2025 data</p>
+
+          <ul class="vt-ledger-list">
+            <li class="vt-ledger-row">
+              <span class="vt-ledger-key">Simulated win rate</span>
+              <span id="ledWinRate" class="vt-ledger-val">58.95% (56W / 39L)</span>
+            </li>
+            <li class="vt-ledger-row">
+              <span class="vt-ledger-key">Profit factor</span>
+              <span id="ledProfitFactor" class="vt-ledger-val">1.82</span>
+            </li>
+            <li class="vt-ledger-row">
+              <span class="vt-ledger-key">Average reward to risk</span>
+              <span id="ledAvgRr" class="vt-ledger-val">1 : 2.04</span>
+            </li>
+            <li class="vt-ledger-row">
+              <span class="vt-ledger-key">UP signal precision</span>
+              <span id="ledUpPrec" class="vt-ledger-val" style="color: var(--gain);">74.96%</span>
+            </li>
+            <li class="vt-ledger-row">
+              <span class="vt-ledger-key">Average stop loss</span>
+              <span id="ledAvgSl" class="vt-ledger-val">-2.61%</span>
+            </li>
+            <li class="vt-ledger-row">
+              <span class="vt-ledger-key">Universe tested</span>
+              <span id="ledUniverse" class="vt-ledger-val">207 stocks</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer class="vt-footer">
+      <span>VectorTrade · Global Strategy v4.0.0</span>
+      <span class="mono">207 NSE Nifty 200 equities</span>
+    </footer>
+  </main>
 
   <script src="assets/js/config.js"></script>
   <script src="assets/js/api.js"></script>
-  <script src="assets/js/analyzer.js"></script>
+  <script src="assets/js/home.js"></script>
 </body>
 </html>
