@@ -20,7 +20,7 @@
     activeIndex: 0,
     auth: { authenticated: false, user: null, quota: null },
     lastResult: null,
-    history: loadHistory(),
+    history: [],
     cooldownTimer: null,
   };
 
@@ -572,7 +572,7 @@
     renderAuthAndQuota();
 
     const entry = { stock: res.stock, analysis: res.analysis };
-    state.history = saveHistoryItem(entry);
+    state.history = await saveHistoryItem(entry);
     renderResults(entry);
   }
 
@@ -677,9 +677,10 @@
     cacheElements();
     bindEvents();
 
-    const [stocks] = await Promise.all([getStocks(), refreshQuota()]);
+    const [stocks, hist] = await Promise.all([getStocks(), loadHistory(), refreshQuota()]);
     state.stocks = stocks;
     state.filteredStocks = stocks;
+    state.history = hist || [];
     populateSectorFilter();
     selectStock("RELIANCE", true);
     renderHistory();

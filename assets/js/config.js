@@ -1,7 +1,8 @@
 (function () {
+  // Public client configuration ONLY.
+  // Secret API keys and upstream endpoints live strictly in server/Vercel environment variables.
   window.VECTORTRADE_CONFIG = {
-    ORACLE_BASE_URL: "http://130.210.73.64:8080",
-    ORACLE_API_KEY: "vt_glb_C2z5K6_HAJmlVerjc99o4gevCHGqzcSzial3RhDwQeY",
+    RELAY_ENDPOINT: "api/global",
     ANONYMOUS_DAILY_LIMIT: 1,
     USER_MINUTE_LIMIT: 3,
     USER_WINDOW_MS: 60 * 1000,

@@ -101,8 +101,8 @@
     });
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    if (getCurrentUser()) {
+  document.addEventListener("DOMContentLoaded", async () => {
+    if (await getCurrentUser()) {
       window.location.href = "analyze.html";
       return;
     }
